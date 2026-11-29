@@ -34,13 +34,20 @@ class Tee(object):
     def __init__(self, path, echo=True):
         self.path = path
         self.echo = echo
+        self._orig_stdout = sys.stdout
         self._fh = codecs.open(path, 'w', 'utf-8')
         self._t0 = time.time()
 
     def write(self, text):
         if self.echo:
-            sys.__stdout__.write(text)
-            sys.__stdout__.flush()
+            target = self._orig_stdout or sys.__stdout__
+            if target is not None and hasattr(target, 'write'):
+                try:
+                    target.write(text)
+                    if hasattr(target, 'flush'):
+                        target.flush()
+                except Exception:
+                    pass
         self._fh.write(text if isinstance(text, unicode_type) else text.decode('utf-8', 'replace'))
         self._fh.flush()
 
@@ -68,7 +75,7 @@ def start_log(path, title):
 def stop_log(tee):
     print('')
     banner('finished in %.1f s' % tee.elapsed(), level=1)
-    sys.stdout = sys.__stdout__
+    sys.stdout = getattr(tee, '_orig_stdout', None) or sys.__stdout__ or sys.stdout
     tee.close()
 
 

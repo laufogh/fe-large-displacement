@@ -49,7 +49,7 @@ def flag(name, default=True):
     return raw.strip().lower() in ('1', 'true', 'yes', 'on')
 
 
-def run_study(study, cases, case_fn, workdir, printer=print):
+def run_study(study, cases, case_fn, workdir, printer=print, submit=None):
     """Run `case_fn(case_id, workdir)` for each selected case, isolating errors.
 
     `case_fn` returns a dict which is merged into the summary row for that case.
@@ -64,9 +64,11 @@ def run_study(study, cases, case_fn, workdir, printer=print):
     rows = []
     t_study = time.time()
 
+    is_submit = flag('SUBMIT', True) if submit is None else submit
+
     report.banner('STUDY %s  --  cases %s' % (study, ', '.join(ids)), level=0)
     printer('  work dir : %s' % workdir)
-    printer('  submit   : %s' % flag('SUBMIT', True))
+    printer('  submit   : %s' % is_submit)
 
     for case_id in ids:
         report.banner('CASE %s' % case_id, level=1)
